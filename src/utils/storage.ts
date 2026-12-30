@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next";
 import type { AppData } from "@/types";
-import { setLastModified } from "@/utils/sync";
+import { dropStoredSyncBase, setLastModified } from "@/utils/sync";
 import { applyMigrations, CURRENT_VERSION, normalizeAppData, validateAppData } from "./migrations";
 
 const STORAGE_KEY = "filmvault-data";
@@ -47,7 +47,14 @@ export async function loadData(): Promise<AppData | null> {
 export async function saveData(data: AppData): Promise<boolean> {
 	if (!storageAvailable) return false;
 	try {
-		localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+		const json = JSON.stringify(data);
+		try {
+			localStorage.setItem(STORAGE_KEY, json);
+		} catch {
+			// Storage full: user data matters more than the sync base, which can be rebuilt.
+			dropStoredSyncBase();
+			localStorage.setItem(STORAGE_KEY, json);
+		}
 		setLastModified();
 		return true;
 	} catch {

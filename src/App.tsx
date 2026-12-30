@@ -1,6 +1,6 @@
 import type { Session } from "@supabase/supabase-js";
 import { Loader2 } from "lucide-react";
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AddFilmDialog } from "@/components/AddFilmDialog";
 import { AppHeader } from "@/components/AppHeader";
@@ -35,9 +35,10 @@ import {
 	clearLocalSyncState,
 	ensureProfile,
 	getLegacyRecoveryCode,
+	initSyncBase,
 	linkRecoveryCode,
-	pushToCloud,
-	syncData,
+	type SyncStore,
+	syncStore,
 } from "@/utils/sync";
 import { useNavigationStack } from "@/utils/use-navigation-stack";
 import { useUrlSync } from "@/utils/use-url-sync";
@@ -52,6 +53,9 @@ const SUB_SCREENS: ReadonlySet<ScreenName> = new Set([
 	"adminCatalog",
 	"legal",
 ]);
+
+// Minimum delay between two syncs triggered by returning to the app.
+const RESUME_SYNC_INTERVAL_MS = 30_000;
 
 function FilmVaultInner() {
 	const [data, setData] = useState<AppData | null>(null);
@@ -71,40 +75,46 @@ function FilmVaultInner() {
 	const { t } = useTranslation();
 	const dataRef = useRef<AppData | null>(null);
 
-	const updateData = useCallback(
-		async (newData: AppData) => {
-			setData(newData);
-			dataRef.current = newData;
-			if (isStorageAvailable()) {
-				const ok = await saveData(newData);
-				if (!ok) toast(t("app.saveError"), "error");
-			}
-			// Background push to cloud (only when signed in)
-			if (session && isSupabaseConfigured) {
-				pushToCloud(newData).catch(() => {});
-			}
-		},
-		[toast, t, session],
+	const persistedRef = useRef(false);
+	// Undefined until local data is loaded: syncing before that would compare the cloud with nothing.
+	const userId = loading ? undefined : session?.user.id;
+
+	const store = useMemo<SyncStore>(
+		() => ({
+			get: () => dataRef.current,
+			set: async (newData) => {
+				setData(newData);
+				dataRef.current = newData;
+				persistedRef.current = isStorageAvailable() && (await saveData(newData));
+			},
+			isPersisted: () => persistedRef.current,
+		}),
+		[],
 	);
 
-	const triggerSync = useCallback(async () => {
-		const currentData = dataRef.current;
-		if (!session || !currentData || !isSupabaseConfigured) return;
-		setSyncing(true);
-		try {
-			const result = await syncData(currentData);
-			if (result.source === "cloud") {
-				setData(result.data);
-				dataRef.current = result.data;
-				await saveData(result.data);
-				toast(t("app.syncedFromCloud"), "success");
-			}
-		} catch {
-			toast(t("app.syncError"), "error");
-		} finally {
+	const updateData = useCallback(
+		async (newData: AppData) => {
+			await store.set(newData);
+			if (isStorageAvailable() && !store.isPersisted()) toast(t("app.saveError"), "error");
+			// Background push to cloud (only when signed in)
+			if (userId) void syncStore(store, "push");
+		},
+		[toast, t, userId, store],
+	);
+
+	/** Fetch changes made elsewhere and send local ones. Only explicit requests report failures. */
+	const runFullSync = useCallback(
+		async (reportErrors: boolean) => {
+			if (!userId || !isSupabaseConfigured) return;
+			setSyncing(true);
+			const result = await syncStore(store, "full");
 			setSyncing(false);
-		}
-	}, [toast, t, session]);
+			if (result.changed) toast(t("app.syncedFromCloud"), "success");
+			else if (!result.ok && reportErrors) toast(t("app.syncError"), "error");
+		},
+		[toast, t, userId, store],
+	);
+	const triggerSync = useCallback(() => runFullSync(true), [runFullSync]);
 
 	// Bootstrap: load local data, decide whether to show welcome screen
 	useEffect(() => {
@@ -118,6 +128,8 @@ function FilmVaultInner() {
 			if (hasStorage) {
 				const saved = await loadData();
 				appData = saved && Array.isArray(saved.films) ? saved : getInitialData();
+				persistedRef.current = !!saved;
+				initSyncBase(!!saved);
 			} else {
 				appData = getInitialData();
 			}
@@ -163,7 +175,7 @@ function FilmVaultInner() {
 
 	// On sign-in: bootstrap profile, migrate legacy recovery code if any, then sync.
 	useEffect(() => {
-		if (!session || !isSupabaseConfigured) return;
+		if (!userId || !isSupabaseConfigured) return;
 		let cancelled = false;
 		(async () => {
 			// 1. If we have a legacy recovery code in localStorage, link it first
@@ -185,21 +197,7 @@ function FilmVaultInner() {
 			if (cancelled) return;
 
 			// 3. Sync local ↔ cloud.
-			const currentData = dataRef.current;
-			if (!currentData) return;
-			setSyncing(true);
-			try {
-				const result = await syncData(currentData);
-				if (result.source === "cloud") {
-					setData(result.data);
-					dataRef.current = result.data;
-					if (isStorageAvailable()) await saveData(result.data);
-				}
-			} catch {
-				// silent
-			} finally {
-				if (!cancelled) setSyncing(false);
-			}
+			await runFullSync(false);
 
 			// 4. Refresh catalogs (non-blocking).
 			refreshCatalogs().catch(() => {});
@@ -207,16 +205,26 @@ function FilmVaultInner() {
 		return () => {
 			cancelled = true;
 		};
-	}, [session, toast, t]);
+	}, [userId, toast, t, runFullSync]);
 
-	// Sync when coming back online
+	// Pick up changes made elsewhere when coming back online or back to the app
 	useEffect(() => {
+		let lastAttempt = Date.now();
 		const handleOnline = () => {
-			triggerSync();
+			void runFullSync(false);
+		};
+		const handleVisible = () => {
+			if (document.visibilityState !== "visible" || Date.now() - lastAttempt < RESUME_SYNC_INTERVAL_MS) return;
+			lastAttempt = Date.now();
+			void runFullSync(false);
 		};
 		window.addEventListener("online", handleOnline);
-		return () => window.removeEventListener("online", handleOnline);
-	}, [triggerSync]);
+		document.addEventListener("visibilitychange", handleVisible);
+		return () => {
+			window.removeEventListener("online", handleOnline);
+			document.removeEventListener("visibilitychange", handleVisible);
+		};
+	}, [runFullSync]);
 
 	const handleSignOut = useCallback(async () => {
 		await signOut();
