@@ -51,8 +51,9 @@ Documentation detaillee dans `docs/` — a consulter avant toute modification no
 - [`docs/data-model.md`](docs/data-model.md) — types partages, cycle de vie des films, `HistoryEntry`, invariants
 - [`docs/persistence.md`](docs/persistence.md) — localStorage, pipeline de migrations, procedure d'ajout
 - [`docs/cloud-sync.md`](docs/cloud-sync.md) — Supabase, recovery codes, RPCs, strategie de merge, photos
+- [`docs/mcp.md`](docs/mcp.md) — serveur MCP pour les agents IA, OAuth, verrou lecture seule, configuration Supabase
 - [`docs/ui-system.md`](docs/ui-system.md) — design tokens Tailwind 4, `T`, composants UI, conventions
-- [`docs/screens.md`](docs/screens.md) — inventaire des 8 ecrans et de leurs props
+- [`docs/screens.md`](docs/screens.md) — inventaire des 9 ecrans et de leurs props
 - [`docs/i18n.md`](docs/i18n.md) — namespaces FR/EN, pluralisation, ajout d'une traduction
 - [`docs/recipes.md`](docs/recipes.md) — guides pas-a-pas pour les extensions recurrentes
 

@@ -120,7 +120,7 @@ src/
 - `vite.config.ts` configure `VitePWA` avec `registerType: "prompt"`, manifest `My Film Vault`, icons 192/512, caching Google Fonts via Workbox `CacheFirst`.
 - `PwaUpdateBanner` (`src/components/PwaUpdateBanner.tsx`) exploite `virtual:pwa-register/react` pour proposer la mise à jour.
 - `base: "./"` dans `vite.config.ts` pour compatibilité GitHub Pages.
-- CI : `.github/workflows/deploy.yml` (jobs `migrate` Supabase → `build` → `deploy` Pages). Env vars `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` injectées au build.
+- CI : `.github/workflows/deploy.yml` (jobs `migrate` Supabase → `build` → `deploy` Pages, et `functions` après `migrate` pour le serveur MCP, voir `docs/mcp.md`). Env vars `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` injectées au build.
 
 ## Conventions transverses
 

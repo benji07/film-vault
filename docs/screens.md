@@ -1,6 +1,6 @@
 # Écrans
 
-Les 8 écrans principaux de FilmVault. Source de vérité : `src/screens/`. Navigation contrôlée par `ScreenName` (`src/types.ts`).
+Les 9 écrans principaux de FilmVault. Source de vérité : `src/screens/`. Navigation contrôlée par `ScreenName` (`src/types.ts`).
 
 Pour le routing et la propagation du state, voir `docs/architecture.md`.
 
@@ -120,6 +120,17 @@ Mentions légales statiques, accessible depuis `SettingsScreen`.
 **Props**
 ```ts
 { onBack }
+```
+
+## `OAuthConsentScreen` — hors navigation
+
+`src/screens/OAuthConsentScreen.tsx`
+
+Demande d'accès d'un agent IA. Affiché par `App.tsx` à la place de l'app quand l'URL contient `?authorization_id=`, après connexion si nécessaire. Voir `docs/mcp.md`.
+
+**Props**
+```ts
+{ authorizationId, onExit }
 ```
 
 ## Conventions
