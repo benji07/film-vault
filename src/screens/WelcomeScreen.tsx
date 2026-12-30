@@ -6,7 +6,8 @@ import { Input } from "@/components/ui/input";
 import { signInErrorMessage, signInWithEmail, verifyEmailOtp, verifyOtpErrorMessage } from "@/utils/supabase";
 
 interface WelcomeScreenProps {
-	onContinueLocal: () => void;
+	/** Omit when an account is required. */
+	onContinueLocal?: () => void;
 }
 
 type Step = "intro" | "email" | "code";
@@ -68,9 +69,11 @@ export function WelcomeScreen({ onContinueLocal }: WelcomeScreenProps) {
 								<Mail size={16} /> {t("account.signInWithEmail")}
 								<ArrowRight size={14} />
 							</Button>
-							<Button variant="ghost" onClick={onContinueLocal} className="w-full justify-center">
-								{t("account.continueWithoutAccount")}
-							</Button>
+							{onContinueLocal && (
+								<Button variant="ghost" onClick={onContinueLocal} className="w-full justify-center">
+									{t("account.continueWithoutAccount")}
+								</Button>
+							)}
 						</div>
 						<p className="text-[11px] text-text-muted font-body text-center">{t("account.welcomeFooter")}</p>
 					</>

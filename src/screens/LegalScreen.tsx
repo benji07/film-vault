@@ -45,6 +45,11 @@ export function LegalScreen({ onBack }: LegalScreenProps) {
 			</Card>
 
 			<Card className="p-4 flex flex-col gap-3">
+				<h2 className="text-sm font-bold text-text-primary font-body">{t("legal.agentsTitle")}</h2>
+				<p className="text-xs text-text-sec font-body leading-relaxed">{t("legal.agentsContent")}</p>
+			</Card>
+
+			<Card className="p-4 flex flex-col gap-3">
 				<h2 className="text-sm font-bold text-text-primary font-body">{t("legal.noTrackingTitle")}</h2>
 				<p className="text-xs text-text-sec font-body leading-relaxed">{t("legal.noTrackingContent")}</p>
 			</Card>

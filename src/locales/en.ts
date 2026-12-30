@@ -550,6 +550,27 @@ export const en = {
 		migrated: "Imported data from your legacy code",
 	},
 
+	// AI agents (OAuth consent + connected agents)
+	agents: {
+		consentTitle: "{{client}} wants to access your collection",
+		consentReadOnly: "Read your films, gear, shot notes (including locations) and statistics",
+		consentNoWrite: "Cannot add, change or delete anything",
+		consentRedirect: "You will be redirected to {{host}}",
+		consentWarning: "The name is chosen by the app itself. Only allow this if you just started this connection.",
+		approve: "Allow",
+		deny: "Deny",
+		requestError: "This request is invalid or has expired. Start the connection again from your agent.",
+		decisionError: "Could not save your answer. Try again.",
+		backToApp: "Open FilmVault",
+		title: "AI agents",
+		help: "Add this address as an MCP connector in your agent (Claude, ChatGPT…) so it can read your collection.",
+		copyUrl: "Copy address",
+		connected: "Connected agents",
+		none: "No connected agent.",
+		revoke: "Remove access for {{client}}",
+		revokeError: "Could not remove access. Try again.",
+	},
+
 	// Settings screen
 	settings: {
 		cloudBackup: "Cloud backup",
@@ -757,9 +778,12 @@ export const en = {
 		cloudStorageTitle: "Cloud storage (optional)",
 		cloudStorageContent:
 			"If you generate a recovery code, your data is synced with Supabase (hosted on AWS eu-central-1, Frankfurt, Germany). Sync is only initiated by you. The recovery code is the only way to access your cloud data — it is not linked to any account, email, or identity. Photos may be stored on Supabase Storage (same region).",
+		agentsTitle: "AI agents (optional)",
+		agentsContent:
+			"If you connect an AI agent (Claude, ChatGPT…), it can read your inventory, shot notes (including GPS coordinates) and statistics. It cannot change anything and does not receive your photos. The data it reads is sent to that agent's provider and handled under its own terms. Each connection requires your approval and can be removed at any time in Settings > AI agents.",
 		noTrackingTitle: "No tracking or analytics",
 		noTrackingContent:
-			"FilmVault does not use any analytics tools, tracking pixels, or third-party cookies. No data is collected for marketing or advertising purposes. No data is shared with third parties.",
+			"FilmVault does not use any analytics tools, tracking pixels, or third-party cookies. No data is collected for marketing or advertising purposes. No data is shared with third parties, except with AI agents you authorize.",
 		gdprTitle: "Your rights (GDPR)",
 		gdprContent:
 			"Under the General Data Protection Regulation (GDPR), you have the following rights:\n• Right of access: export your data at any time via Settings > Export my data (JSON file)\n• Right to rectification: freely modify your data within the application\n• Right to erasure: delete your cloud data by disconnecting your recovery code. Local data can be deleted by clearing your browser's localStorage\n• Right to portability: the JSON export contains all your data in a standard format",
