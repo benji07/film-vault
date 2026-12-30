@@ -37,7 +37,7 @@ npx playwright test e2e/mon-spec.spec.ts --project="Mobile Chrome" --reporter=li
 - **`addInitScript` persiste à travers les `page.reload()`** : il re-seede les données à chaque navigation. Pour tester un autre jeu de données, ouvrir une nouvelle page (`page.context().newPage()`).
 - **Deux `<main>` imbriqués** sur l'accueil : utiliser `page.locator("main").last()`.
 - **`toBeVisible()` ignore le clipping `overflow-hidden`** des sections repliées : vérifier plutôt `clientHeight === 0` du panneau (`aria-controls`).
-- Les specs `e2e/select-in-dialog.spec.ts` peuvent échouer localement avec le chromium compat (préexistant, passent en CI).
+- **Visite guidée** : elle couvre l'écran au premier lancement. La désactiver avec `localStorage["filmvault-guide-done"] = "1"`.
 
 ## Captures
 
