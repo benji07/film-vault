@@ -1,5 +1,6 @@
 import type { AppData } from "@/types";
 import { isSupabaseConfigured, supabase } from "@/utils/supabase";
+import { photoStoragePath } from "@/utils/sync-merge";
 
 // --- Signed URL cache ---
 
@@ -10,6 +11,9 @@ interface CachedUrl {
 
 const urlCache = new Map<string, CachedUrl>();
 const CACHE_TTL_MS = 50 * 60 * 1000; // 50 minutes (URLs valid for 60 min)
+
+/** Paths already uploaded in this session. Paths are content-based, so a known path never needs a re-upload. */
+const uploadedPaths = new Set<string>();
 
 // --- Profile ID cache (stable UUID for storage paths) ---
 
@@ -152,6 +156,7 @@ export async function uploadPhoto(base64DataUrl: string, relativePath: string): 
 
 	const profileId = await getProfileId();
 	if (!profileId) return null;
+	if (uploadedPaths.has(relativePath)) return relativePath;
 
 	try {
 		const blob = base64ToBlob(base64DataUrl);
@@ -167,6 +172,7 @@ export async function uploadPhoto(base64DataUrl: string, relativePath: string): 
 			return null;
 		}
 
+		uploadedPaths.add(relativePath);
 		return relativePath;
 	} catch (e) {
 		console.error("Upload failed:", e);
@@ -210,7 +216,7 @@ export async function extractAndUploadPhotos(data: AppData): Promise<AppData> {
 	// Cameras
 	for (const camera of clone.cameras) {
 		if (camera.photo && isBase64Photo(camera.photo)) {
-			const path = `cameras/${camera.id}.jpg`;
+			const path = photoStoragePath("cameras", camera.id, camera.photo);
 			uploads.push(
 				uploadPhoto(camera.photo, path).then((result) => {
 					if (result) camera.photo = result;
@@ -222,7 +228,7 @@ export async function extractAndUploadPhotos(data: AppData): Promise<AppData> {
 	// Lenses
 	for (const lens of clone.lenses) {
 		if (lens.photo && isBase64Photo(lens.photo)) {
-			const path = `lenses/${lens.id}.jpg`;
+			const path = photoStoragePath("lenses", lens.id, lens.photo);
 			uploads.push(
 				uploadPhoto(lens.photo, path).then((result) => {
 					if (result) lens.photo = result;
@@ -234,7 +240,7 @@ export async function extractAndUploadPhotos(data: AppData): Promise<AppData> {
 	// Backs
 	for (const back of clone.backs) {
 		if (back.photo && isBase64Photo(back.photo)) {
-			const path = `backs/${back.id}.jpg`;
+			const path = photoStoragePath("backs", back.id, back.photo);
 			uploads.push(
 				uploadPhoto(back.photo, path).then((result) => {
 					if (result) back.photo = result;
@@ -251,7 +257,7 @@ export async function extractAndUploadPhotos(data: AppData): Promise<AppData> {
 			for (let pi = 0; pi < entry.photos.length; pi++) {
 				const photo = entry.photos[pi];
 				if (!photo || !isBase64Photo(photo)) continue;
-				const path = `history/${film.id}/${hi}_${pi}.jpg`;
+				const path = photoStoragePath("history", film.id, photo);
 				const photos = entry.photos;
 				const capturedPi = pi;
 				uploads.push(
@@ -265,7 +271,7 @@ export async function extractAndUploadPhotos(data: AppData): Promise<AppData> {
 		if (film.shotNotes) {
 			for (const note of film.shotNotes) {
 				if (note.photo && isBase64Photo(note.photo)) {
-					const path = `shots/${film.id}/${note.id}.jpg`;
+					const path = photoStoragePath("shots", film.id, note.photo);
 					uploads.push(
 						uploadPhoto(note.photo, path).then((result) => {
 							if (result) note.photo = result;
@@ -283,9 +289,10 @@ export async function extractAndUploadPhotos(data: AppData): Promise<AppData> {
 }
 
 /**
- * Clear the signed URL cache and profile ID cache.
+ * Clear the signed URL, uploaded paths and profile ID caches.
  */
 export function clearUrlCache(): void {
 	urlCache.clear();
+	uploadedPaths.clear();
 	cachedProfileId = null;
 }

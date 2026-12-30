@@ -36,7 +36,8 @@ Exemple : ajouter `tags: string[]` pour tagger les pellicules.
 4. **UI d'édition** — `AddFilmDialog.tsx` et `src/screens/film-detail/EditModal.tsx` : ajouter le contrôle.
 5. **Affichage** — ajouter dans `FilmInfoSection.tsx` et/ou `FilmRow.tsx` selon visibilité.
 6. **i18n** — ajouter les libellés dans `addFilm.*` et `filmDetail.*` (FR + EN).
-7. **Historique de migrations** — mettre à jour le tableau dans `docs/persistence.md`.
+7. **Cloud** — migration SQL dans `supabase/migrations/` : colonne + lecture/écriture dans `upsert_user_data_v3` et `get_user_data_v3` (utilisées par les v4). Sans cela, le champ est perdu à la synchro.
+8. **Historique de migrations** — mettre à jour le tableau dans `docs/persistence.md`.
 
 ## 2. Ajouter un écran
 

@@ -1,19 +1,24 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
+
+/** Open an add dialog from the floating "+" menu. */
+async function openFromAddMenu(page: Page, item: string) {
+	await page.getByRole("button", { name: "Menu d'ajout rapide" }).click();
+	await page.getByRole("button", { name: item, exact: true }).click();
+	await expect(page.getByRole("dialog")).toBeVisible();
+}
 
 test.describe("Select inside Dialog", () => {
 	test.beforeEach(async ({ page }) => {
-		// Clear localStorage to start fresh each test
+		// Each test has its own empty storage. Skip the first-launch tour, which covers the screen.
+		await page.addInitScript(() => {
+			localStorage.setItem("filmvault-guide-done", "1");
+			localStorage.setItem("filmvault-locale", "fr");
+		});
 		await page.goto("/");
-		await page.evaluate(() => localStorage.clear());
-		await page.reload();
 	});
 
 	test("camera creation dialog: format select displays options and allows selection", async ({ page }) => {
-		// Navigate to cameras tab
-		await page.getByRole("button", { name: /appareils/i }).click();
-
-		// Open the add camera dialog
-		await page.getByRole("button", { name: /ajouter/i }).click();
+		await openFromAddMenu(page, "Boîtier");
 
 		// Verify the dialog is open
 		await expect(page.getByText("Nouvel appareil")).toBeVisible();
@@ -35,8 +40,7 @@ test.describe("Select inside Dialog", () => {
 	});
 
 	test("add film dialog: format and type selects work inside dialog", async ({ page }) => {
-		// Open the add film dialog — on empty state, use the dashboard button
-		await page.getByRole("button", { name: /ajouter une pellicule/i }).click();
+		await openFromAddMenu(page, "Pellicule");
 
 		// Verify dialog is open
 		await expect(page.getByText(/ajouter une pellicule/i).first()).toBeVisible();
@@ -69,11 +73,7 @@ test.describe("Select inside Dialog", () => {
 	});
 
 	test("select dropdown is not hidden behind dialog overlay", async ({ page }) => {
-		// Navigate to cameras tab
-		await page.getByRole("button", { name: /appareils/i }).click();
-
-		// Open add camera dialog
-		await page.getByRole("button", { name: /ajouter/i }).click();
+		await openFromAddMenu(page, "Boîtier");
 
 		// Click format select
 		const formatTrigger = page.getByRole("combobox").first();

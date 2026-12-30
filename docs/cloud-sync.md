@@ -46,8 +46,9 @@ Flow UI côté `SettingsScreen` :
 | --- | --- | --- |
 | `activate_cloud(p_recovery_code)` | `activateCloud` | Crée `user_profiles` + lie à `auth.uid()`. |
 | `link_recovery_code(p_recovery_code)` | `linkRecoveryCode` | Lie un code existant à la session anon courante. |
-| `upsert_user_data_v3(p_data, p_version, p_updated_at)` | `pushToCloud` | Upsert `AppData` sérialisé (photos déjà extraites vers Storage). |
-| `get_user_data_v3()` | `pullFromCloud`, `syncData` | Retourne `{ data, version, updated_at }`. |
+| `upsert_user_data_v4(p_data, p_version, p_profile_id, p_base_revision)` | `syncStore` | Écrit `AppData` seulement si le cloud est encore à `p_base_revision`. Retourne `{ status: "ok" \| "conflict" \| "outdated", revision }`. |
+| `get_user_data_v4()` | `pullFromCloud`, `syncStore` | Retourne `{ data, version, updated_at, revision, profile_id }`. |
+| `upsert_user_data_v3`, `get_user_data_v3` | PWA pas encore mises à jour, et v4 en interne | Écriture sans contrôle de conflit. Ne plus appeler depuis le client. |
 | `get_profile_id()` | `getProfileId` | Retourne l'UUID du profil (racine des chemins Storage). |
 | `get_film_catalog()` | `refreshCatalogs` | Catalogue films serveur. |
 | `get_camera_catalog()` | `refreshCatalogs` | Catalogue caméras serveur. |
@@ -58,23 +59,45 @@ Les migrations SQL vivent côté Supabase (dossier `supabase/` versionné) et so
 
 Lors de chaque mutation :
 
-1. `setData` / `saveData` (localStorage)
-2. `pushToCloud(code, newData)` en arrière-plan, **fire-and-forget** (`.catch(() => {})`)
-3. Aucun feedback UI sur la réussite : la sync est transparente, `setLastSync()` trace l'horodatage en cas de succès.
+1. `store.set` : `setData` + `saveData` (localStorage)
+2. `syncStore(store, "push")` en arrière-plan, sans attendre le résultat
 
-## Stratégie de merge : `syncData`
+Une synchro complète (`"full"`, qui lit d'abord le cloud) est lancée à la connexion, au retour en ligne, au retour sur l'app (au plus toutes les 30 s) et via le bouton « Synchroniser ».
 
-Signature : `syncData(code, localData): Promise<{ data, source: "local" | "cloud" }>` (`src/utils/sync.ts:176`).
+## Stratégie de merge : `syncStore`
 
-1. Appelle `get_user_data_v3`.
-2. Si aucune ligne trouvée, tente `linkRecoveryCode(code)` (cas d'un utilisateur v2 non encore lié à auth) puis retry.
-3. Si toujours rien → `pushToCloud(code, localData)` puis retourne `{ source: "local" }`.
-4. Si ligne trouvée, compare `row.updated_at` (cloud) vs `getLastModified()` (local) :
-   - **Cloud plus récent** : valide le payload (`validateAppData`), applique migrations si besoin, `setLastSync()`, retourne `{ source: "cloud" }`. Si le cloud contient encore des photos base64 héritées, relance `pushToCloud` en arrière-plan pour les migrer vers Storage.
-   - **Local plus récent ou égal** : `pushToCloud(code, localData)`, retourne `{ source: "local" }`.
-5. Toute exception → `{ source: "local" }` (l'app reste utilisable hors ligne).
+`syncStore(store, mode)` (`src/utils/sync.ts`) exécute une synchro à la fois ; les demandes reçues pendant ce temps sont regroupées.
 
-Le champ `getLastModified()` est remis à jour à chaque `saveData` local ; `setLastSync()` à chaque `pushToCloud`/`syncData` réussi.
+Deux notions :
+
+- **Révision** (`user_profiles.revision`) : compteur incrémenté par trigger à chaque écriture. Une écriture basée sur une révision dépassée est refusée (`conflict`).
+- **Base** (`localStorage["filmvault-sync-base"]`) : dernier état commun à l'appareil et au cloud, sous forme canonique, lié à un profil. Elle permet de distinguer un ajout d'une suppression.
+
+Déroulé :
+
+1. Mode `push` : envoi direct avec la révision de la base. Si `ok`, terminé.
+2. Sinon, lecture du cloud, fusion à trois voies (`mergeAppData`, `src/utils/sync-merge.ts`), application locale, puis envoi si le résultat diffère du cloud. En cas de nouveau conflit, on recommence (4 essais).
+3. Toute erreur laisse les données locales et la base intactes : la synchro suivante reprend. On n'écrit jamais dans le cloud sans avoir pu le lire.
+
+Règles de fusion :
+
+| Cas | Résultat |
+| --- | --- |
+| Élément ajouté d'un côté | Conservé |
+| Supprimé d'un côté, inchangé de l'autre | Supprimé |
+| Supprimé d'un côté, modifié de l'autre | Conservé |
+| Champs différents modifiés | Les deux modifications |
+| Même champ modifié des deux côtés | Local gagne |
+| `state` modifié différemment des deux côtés | Local gagne pour tous les champs du cycle de vie |
+| `history`, `tags`, `shotNotes` | Fusion des ajouts des deux côtés |
+
+**Sans base** (premier sync, ou connexion à un autre compte) : union, rien n'est supprimé (`unionAppData`). Exception : un appareil déjà synchronisé par une ancienne version, quand le cloud n'a pas changé depuis, conserve ses suppressions.
+
+La comparaison passe par `canonicalize` (null = absent, dates normalisées, photos base64 = chemin Storage). **Tout nouveau champ de `AppData` doit être ajouté aux tables et aux RPCs v3** : sinon il est perdu à la première fusion.
+
+### Écrire depuis le serveur (MCP, widget…)
+
+Dans la même transaction, mettre à jour `user_profiles.updated_at` **avant** de toucher aux tables : cela verrouille le profil et incrémente la révision.
 
 ## Photos
 
@@ -90,9 +113,11 @@ Deux représentations coexistent pour `Camera.photo`, `Lens.photo`, `Back.photo`
 | `getProfileId(): Promise<string \| null>` | RPC `get_profile_id`, cache en mémoire. Utilisé comme racine des chemins Storage. |
 | `resolvePhotoSrc(ref): string \| null` | Retourne les data URLs telles quelles ; pour les chemins Storage, renvoie une URL signée depuis le cache (TTL 50 min). |
 | `isBase64Photo(ref)`, `isStoragePath(ref)` | Discriminateurs. |
-| `extractAndUploadPhotos(data): Promise<AppData>` | Itère toutes les photos base64, les upload dans `storage.from("photos")`, remplace les références par des chemins. Appelé par `pushToCloud`. |
-| `hasBase64Photos(data): boolean` | Permet à `syncData` de forcer une migration photo → Storage. |
+| `extractAndUploadPhotos(data): Promise<AppData>` | Itère toutes les photos base64, les upload dans `storage.from("user-photos")`, remplace les références par des chemins. Appelé par `syncStore`. |
+| `hasBase64Photos(data): boolean` | Permet à `syncStore` de forcer une migration photo → Storage. |
 | `clearUrlCache()` | Invalide les URLs signées (changement de profil). |
+
+**Chemins** : dérivés du contenu (`photoStoragePath`, ex. `cameras/{id}/{hash}.jpg`), pour que remplacer une photo soit détecté et que deux appareils ne s'écrasent pas. L'ancien fichier reste dans le bucket.
 
 **Signed URLs** : un hook consommateur (ex. composant `PhotoImg`) appelle une fonction d'hydratation pour pré-charger les URLs signées manquantes. Les URLs sont valides 60 min côté Supabase ; le cache expire à 50 min pour une marge de sécurité.
 
@@ -121,7 +146,7 @@ Le client ne fait jamais de SELECT direct : tout passe par les RPCs déclarées 
 
 ## Points d'attention
 
-- **Ne jamais awaiter `pushToCloud` dans un chemin UI critique** : fire-and-forget obligatoire pour ne pas bloquer le flux `updateData`.
+- **Ne jamais awaiter `syncStore` dans un chemin UI critique** : fire-and-forget obligatoire pour ne pas bloquer le flux `updateData`.
 - **Respecter l'ordre migration** : un `pullFromCloud` sur un `AppData` d'une version inférieure ré-applique les migrations — les migrations doivent donc rester pures et tolérantes aux données partiellement manquantes.
 - **Ne pas stocker de PII** : le schéma est pensé pour des données de collection (films, appareils), pas pour de l'identifiant personnel.
-- **Hors ligne** : `navigator.onLine` est testé avant chaque appel réseau. Le listener `online` relance `triggerSync`.
+- **Hors ligne** : les envois échouent sans perte et le listener `online` relance une synchro complète.

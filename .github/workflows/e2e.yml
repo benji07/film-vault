@@ -7,7 +7,8 @@ on:
 jobs:
   e2e:
     if: github.event.label.name == 'e2e'
-    runs-on: ubuntu-latest
+    # Playwright 1.59 does not support Ubuntu 26.04, which ubuntu-latest now points to.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 

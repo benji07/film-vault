@@ -37,11 +37,8 @@ Le projet n'utilise ni Redux, ni Zustand, ni Context global pour les données. L
 La fonction `updateData(newData)` (`src/App.tsx:44`) est l'unique point de mutation :
 
 ```ts
-setData(newData);
-dataRef.current = newData;
-if (isStorageAvailable()) await saveData(newData);
-const code = getRecoveryCode();
-if (code && isSupabaseConfigured) pushToCloud(code, newData).catch(() => {});
+await store.set(newData); // setData + dataRef + saveData
+if (userId) void syncStore(store, "push");
 ```
 
 Conséquence : **toute modification passe par `updateData`** — jamais de `setData` direct, jamais de mutation en place. Voir `docs/persistence.md` pour le pipeline save/sync.
@@ -86,11 +83,11 @@ Un `switch` dans `renderScreen()` (`src/App.tsx`) choisit l'écran. `MapScreen` 
 2. `checkStorage()` → active `isStorageAvailable`
 3. `loadData()` → lit localStorage, applique migrations si `version < CURRENT_VERSION`, normalise
 4. Si pas de données locales valides → `getInitialData()` (AppData vide, `version = CURRENT_VERSION`)
-5. Si `getRecoveryCode()` et Supabase configuré → `syncData(code, appData)` (compare timestamps local/cloud, conserve le plus récent)
+5. Si une session existe → `syncStore(store, "full")` (fusion local/cloud, voir `docs/cloud-sync.md`)
 6. `refreshCatalogs()` en arrière-plan (catalogues films/caméras Supabase)
 7. `setLoading(false)`
 
-Un listener `window.addEventListener("online")` déclenche `triggerSync()` pour resynchroniser dès retour en ligne.
+Les listeners `online` et `visibilitychange` relancent une synchro complète au retour en ligne ou au retour sur l'app.
 
 ## Providers
 

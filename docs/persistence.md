@@ -13,6 +13,7 @@ Clés utilisées :
 | `filmvault-locale` | `"fr"` \| `"en"` | i18next `languageChanged` |
 | `filmvault-recovery-code` | Code de recovery cloud | `src/utils/sync.ts` |
 | `filmvault-last-modified` | ISO timestamp dernière modif locale | `setLastModified()` |
+| `filmvault-sync-base` | Dernier état commun avec le cloud (`{ profileId, revision, data }`) | `src/utils/sync.ts` |
 | `filmvault-last-sync` | ISO timestamp dernier sync cloud réussi | `setLastSync()` |
 
 ## API `src/utils/storage.ts`
