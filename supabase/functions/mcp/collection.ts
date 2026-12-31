@@ -1,5 +1,5 @@
 /**
- * Read-only views over a user's collection. Pure functions, no I/O.
+ * Types and read-only views over a user's collection. Pure functions, no I/O.
  *
  * The types mirror the subset of `src/types.ts` used here: Edge Functions are
  * bundled on their own and cannot resolve the app's `@/` imports.
@@ -17,7 +17,8 @@ interface HistoryEntry {
 	photos?: string[] | null;
 }
 
-interface ShotNote {
+export interface ShotNote {
+	id?: string;
 	photo?: string | null;
 	[key: string]: unknown;
 }
@@ -53,7 +54,7 @@ export interface Film {
 	[key: string]: unknown;
 }
 
-interface Equipment {
+export interface Equipment {
 	id: string;
 	brand?: string | null;
 	model?: string | null;
@@ -80,10 +81,15 @@ function compact(source: Record<string, unknown>): Record<string, unknown> {
 	);
 }
 
-const filmName = (film: Film) =>
-	[film.brand, film.model].filter(Boolean).join(" ") || film.customName || "Unnamed film";
+export const filmName = (film: Film) =>
+	[film.brand, film.model]
+		.map((s) => s?.trim())
+		.filter(Boolean)
+		.join(" ") ||
+	film.customName ||
+	"Unnamed film";
 
-function equipmentName(item: Equipment | undefined): string | undefined {
+export function equipmentName(item: Equipment | undefined): string | undefined {
 	if (!item) return undefined;
 	const base = item.name || [item.brand, item.model].filter(Boolean).join(" ");
 	return item.nickname ? `${item.nickname} (${base})` : base;
@@ -93,7 +99,8 @@ const nameOf = (items: Equipment[], id: string | null | undefined) =>
 	id ? equipmentName(items.find((item) => item.id === id)) : undefined;
 
 /** Sent to the lab and not back yet. */
-const isAtLab = (film: Film) => film.state === "exposed" && film.history.some((h) => h.actionCode === "sent_dev");
+export const isAtLab = (film: Film) =>
+	film.state === "exposed" && film.history.some((h) => h.actionCode === "sent_dev");
 
 /** A film expires at the end of its "YYYY-MM" month; "expiring" means within 3 months, as in the app. */
 export function expirationStatus(expDate: string | null | undefined, now: Date): "expired" | "expiring" | "ok" | null {
@@ -127,12 +134,16 @@ function summarizeFilm(film: Film, data: Collection, now: Date): Record<string, 
 }
 
 function countBy(films: Film[], key: (film: Film) => string | null | undefined): Record<string, number> {
-	const counts = new Map<string, number>();
+	// "Fujifilm" and "fujifilm " are the same brand, as in the app.
+	const counts = new Map<string, { label: string; count: number }>();
 	for (const film of films) {
-		const value = key(film);
-		if (value) counts.set(value, (counts.get(value) ?? 0) + 1);
+		const label = key(film)?.trim();
+		if (!label) continue;
+		const entry = counts.get(label.toLowerCase()) ?? { label, count: 0 };
+		entry.count += 1;
+		counts.set(label.toLowerCase(), entry);
 	}
-	return Object.fromEntries([...counts].sort((a, b) => b[1] - a[1]));
+	return Object.fromEntries([...counts.values()].sort((a, b) => b.count - a.count).map((c) => [c.label, c.count]));
 }
 
 export function getOverview(data: Collection, now: Date) {

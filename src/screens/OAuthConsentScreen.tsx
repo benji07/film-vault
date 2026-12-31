@@ -1,10 +1,11 @@
 import type { OAuthAuthorizationDetails } from "@supabase/supabase-js";
-import { Bot, Check, Loader2, ShieldCheck } from "lucide-react";
+import { Bot, Check, Loader2, PencilLine, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { getAuthorizationRequest } from "@/utils/agents";
+import { Switch } from "@/components/ui/switch";
+import { getAuthorizationRequest, setAgentWriteAccess } from "@/utils/agents";
 import { supabase } from "@/utils/supabase";
 
 interface OAuthConsentScreenProps {
@@ -22,11 +23,12 @@ function redirectLabel(uri: string): string {
 	}
 }
 
-/** Asks the user whether an AI agent may read their collection. */
+/** Asks the user whether an AI agent may read, and optionally change, their collection. */
 export function OAuthConsentScreen({ authorizationId, onExit }: OAuthConsentScreenProps) {
 	const { t } = useTranslation();
 	const [details, setDetails] = useState<OAuthAuthorizationDetails | null>(null);
 	const [invalid, setInvalid] = useState(false);
+	const [canWrite, setCanWrite] = useState(false);
 	const [deciding, setDeciding] = useState<"approve" | "deny" | null>(null);
 	const [decisionFailed, setDecisionFailed] = useState(false);
 
@@ -46,10 +48,16 @@ export function OAuthConsentScreen({ authorizationId, onExit }: OAuthConsentScre
 	}, [authorizationId]);
 
 	const decide = async (decision: "approve" | "deny") => {
-		if (!supabase) return;
+		if (!supabase || !details) return;
 		setDeciding(decision);
 		setDecisionFailed(false);
 		const { oauth } = supabase.auth;
+		// Before approving, so that the agent never gets more than what is on screen.
+		if (decision === "approve" && !(await setAgentWriteAccess(details.client.id, canWrite))) {
+			setDecisionFailed(true);
+			setDeciding(null);
+			return;
+		}
 		// On success supabase-js redirects the browser to the agent.
 		const { error } =
 			decision === "approve"
@@ -87,9 +95,14 @@ export function OAuthConsentScreen({ authorizationId, onExit }: OAuthConsentScre
 								<Check size={18} className="text-green shrink-0" />
 								<span>{t("agents.consentReadOnly")}</span>
 							</div>
+							<label className="flex gap-3 text-sm font-body cursor-pointer">
+								<PencilLine size={18} className="text-accent shrink-0" />
+								<span className="flex-1">{t("agents.consentWrite")}</span>
+								<Switch checked={canWrite} onCheckedChange={setCanWrite} disabled={deciding !== null} />
+							</label>
 							<div className="flex gap-3 text-sm font-body">
 								<ShieldCheck size={18} className="text-green shrink-0" />
-								<span>{t("agents.consentNoWrite")}</span>
+								<span>{t("agents.consentNoDelete")}</span>
 							</div>
 						</Card>
 						<div className="flex flex-col gap-2 text-center">

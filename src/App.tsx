@@ -57,7 +57,7 @@ const SUB_SCREENS: ReadonlySet<ScreenName> = new Set([
 ]);
 
 // Minimum delay between two syncs triggered by returning to the app.
-const RESUME_SYNC_INTERVAL_MS = 30_000;
+const RESUME_SYNC_INTERVAL_MS = 5_000;
 
 function FilmVaultInner() {
 	const [data, setData] = useState<AppData | null>(null);
