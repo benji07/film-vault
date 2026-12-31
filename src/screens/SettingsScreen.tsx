@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ConnectedAgentsCard } from "@/components/ConnectedAgentsCard";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog, DialogCloseButton, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -416,6 +417,8 @@ export function SettingsScreen({
 					)}
 				</Card>
 			)}
+
+			{session && <ConnectedAgentsCard />}
 
 			{/* Admin section — only visible when user_profiles.is_admin = true */}
 			{isAdmin && (

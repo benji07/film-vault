@@ -20,6 +20,7 @@ import { DashboardScreen } from "@/screens/DashboardScreen";
 import { EquipmentScreen } from "@/screens/EquipmentScreen";
 import { FilmDetailScreen, type FilmDetailScreenHandle } from "@/screens/FilmDetailScreen";
 import { LegalScreen } from "@/screens/LegalScreen";
+import { OAuthConsentScreen } from "@/screens/OAuthConsentScreen";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import { StatsScreen } from "@/screens/StatsScreen";
 import { StockScreen } from "@/screens/StockScreen";
@@ -27,6 +28,7 @@ import { WelcomeScreen } from "@/screens/WelcomeScreen";
 import { TourOverlay } from "@/tour/TourOverlay";
 import { hasCompletedTour, TourProvider, useTour } from "@/tour/TourProvider";
 import type { AppData, ScreenName } from "@/types";
+import { getAuthorizationId } from "@/utils/agents";
 import { refreshCatalogs } from "@/utils/catalog";
 import { checkStorage, getInitialData, isStorageAvailable, loadData, saveData } from "@/utils/storage";
 import { isLocalOnly, isSupabaseConfigured, setLocalOnly, signOut, supabase } from "@/utils/supabase";
@@ -71,6 +73,8 @@ function FilmVaultInner() {
 	const [showQuickShot, setShowQuickShot] = useState(false);
 	const [persistent, setPersistent] = useState(false);
 	const [syncing, setSyncing] = useState(false);
+	// Set when an AI agent sent the user here to ask for access.
+	const [authorizationId, setAuthorizationId] = useState(getAuthorizationId);
 	const { toast } = useToast();
 	const { t } = useTranslation();
 	const dataRef = useRef<AppData | null>(null);
@@ -262,6 +266,19 @@ function FilmVaultInner() {
 				<Loader2 size={24} className="text-accent animate-spin" />
 				<span className="text-xs text-text-muted font-body">{t("app.loading")}</span>
 			</div>
+		);
+	}
+
+	if (authorizationId && isSupabaseConfigured) {
+		if (!session) return <WelcomeScreen />;
+		return (
+			<OAuthConsentScreen
+				authorizationId={authorizationId}
+				onExit={() => {
+					window.history.replaceState(null, "", window.location.pathname);
+					setAuthorizationId(null);
+				}}
+			/>
 		);
 	}
 

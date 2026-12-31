@@ -550,6 +550,28 @@ export const fr = {
 		migrated: "Données importées depuis ton ancien code",
 	},
 
+	// AI agents (OAuth consent + connected agents)
+	agents: {
+		consentTitle: "{{client}} veut accéder à ta collection",
+		consentReadOnly: "Lire tes pellicules, ton matériel, tes notes de prise de vue (lieux compris) et tes statistiques",
+		consentNoWrite: "Ne peut rien ajouter, modifier ni supprimer",
+		consentRedirect: "Tu seras redirigé vers {{host}}",
+		consentWarning:
+			"Le nom est choisi par l'application elle-même. N'autorise que si tu viens de lancer cette connexion.",
+		approve: "Autoriser",
+		deny: "Refuser",
+		requestError: "Cette demande est invalide ou a expiré. Relance la connexion depuis ton agent.",
+		decisionError: "Impossible d'enregistrer ta réponse. Réessaie.",
+		backToApp: "Ouvrir FilmVault",
+		title: "Agents IA",
+		help: "Ajoute cette adresse comme connecteur MCP dans ton agent (Claude, ChatGPT…) pour qu'il puisse lire ta collection.",
+		copyUrl: "Copier l'adresse",
+		connected: "Agents connectés",
+		none: "Aucun agent connecté.",
+		revoke: "Retirer l'accès de {{client}}",
+		revokeError: "Impossible de retirer l'accès. Réessaie.",
+	},
+
 	// Settings screen
 	settings: {
 		cloudBackup: "Sauvegarde cloud",
@@ -757,9 +779,12 @@ export const fr = {
 		cloudStorageTitle: "Stockage cloud (optionnel)",
 		cloudStorageContent:
 			"Si vous générez un code de récupération, vos données sont synchronisées avec Supabase (hébergé sur AWS eu-central-1, Francfort, Allemagne). La synchronisation est initiée uniquement par vous. Le code de récupération est le seul moyen d'accéder à vos données cloud — il n'est associé à aucun compte, email ou identité. Les photos peuvent être stockées sur Supabase Storage (même région).",
+		agentsTitle: "Agents IA (optionnel)",
+		agentsContent:
+			"Si vous connectez un agent IA (Claude, ChatGPT…), il peut lire votre inventaire, vos notes de prise de vue (coordonnées GPS comprises) et vos statistiques. Il ne peut rien modifier et ne reçoit pas vos photos. Les données lues sont transmises au fournisseur de cet agent et traitées selon ses propres conditions. Chaque connexion demande votre accord et peut être retirée à tout moment dans Réglages > Agents IA.",
 		noTrackingTitle: "Aucun suivi ni analyse",
 		noTrackingContent:
-			"FilmVault n'utilise aucun outil d'analyse (analytics), aucun pixel de suivi, aucun cookie tiers. Aucune donnée n'est collectée à des fins marketing ou publicitaires. Aucune donnée n'est partagée avec des tiers.",
+			"FilmVault n'utilise aucun outil d'analyse (analytics), aucun pixel de suivi, aucun cookie tiers. Aucune donnée n'est collectée à des fins marketing ou publicitaires. Aucune donnée n'est partagée avec des tiers, sauf avec les agents IA que vous autorisez.",
 		gdprTitle: "Vos droits (RGPD)",
 		gdprContent:
 			"Conformément au Règlement Général sur la Protection des Données (RGPD), vous disposez des droits suivants :\n• Droit d'accès : exportez vos données à tout moment via Réglages > Exporter mes données (fichier JSON)\n• Droit de rectification : modifiez librement vos données dans l'application\n• Droit à l'effacement : supprimez vos données cloud en dissociant votre code de récupération. Les données locales sont supprimables en vidant le localStorage du navigateur\n• Droit à la portabilité : l'export JSON contient l'intégralité de vos données dans un format standard",

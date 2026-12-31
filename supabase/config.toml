@@ -4,3 +4,7 @@ schemas = ["public"]
 
 [db]
 major_version = 15
+
+[functions.mcp]
+# The function checks user tokens itself, and must answer unauthenticated discovery requests.
+verify_jwt = false

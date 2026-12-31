@@ -27,6 +27,30 @@ jobs:
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
 
+  # After migrate: agents must never reach the API before the read-only lock is in place.
+  functions:
+    runs-on: ubuntu-latest
+    needs: migrate
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+    steps:
+      - if: env.SUPABASE_ACCESS_TOKEN == ''
+        run: echo "::warning::SUPABASE_ACCESS_TOKEN secret is missing, the MCP server was not deployed"
+
+      - if: env.SUPABASE_ACCESS_TOKEN != ''
+        uses: actions/checkout@v4
+
+      - if: env.SUPABASE_ACCESS_TOKEN != ''
+        uses: supabase/setup-cli@v1
+        with:
+          version: 3.8.0
+
+      - if: env.SUPABASE_ACCESS_TOKEN != ''
+        run: |
+          ref="${SUPABASE_URL#https://}"
+          supabase functions deploy mcp --use-api --yes --remote="${ref%%.*}"
+
   build:
     runs-on: ubuntu-latest
     needs: migrate
