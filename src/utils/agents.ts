@@ -23,15 +23,31 @@ export function getAuthorizationRequest(id: string): Promise<AuthOAuthAuthorizat
 	return pendingRequest.response;
 }
 
+export interface Agent extends OAuthGrant {
+	canWrite: boolean;
+}
+
 /** Agents the user gave access to, or null when the OAuth server is unavailable. */
-export async function listAgents(): Promise<OAuthGrant[] | null> {
+export async function listAgents(): Promise<Agent[] | null> {
 	if (!supabase) return null;
-	const { data, error } = await supabase.auth.oauth.listGrants();
-	return error ? null : data;
+	const [grants, writers] = await Promise.all([
+		supabase.auth.oauth.listGrants(),
+		supabase.rpc("get_agents_with_write_access"),
+	]);
+	if (grants.error || writers.error) return null;
+	const canWrite = new Set(writers.data as string[]);
+	return grants.data.map((grant) => ({ ...grant, canWrite: canWrite.has(grant.client.id) }));
+}
+
+export async function setAgentWriteAccess(clientId: string, allowed: boolean): Promise<boolean> {
+	if (!supabase) return false;
+	const { error } = await supabase.rpc("set_agent_write_access", { p_client_id: clientId, p_allowed: allowed });
+	return !error;
 }
 
 export async function revokeAgent(clientId: string): Promise<boolean> {
-	if (!supabase) return false;
+	// First: tokens already issued stay valid for a while, and must not keep writing.
+	if (!supabase || !(await setAgentWriteAccess(clientId, false))) return false;
 	const { error } = await supabase.auth.oauth.revokeGrant({ clientId });
 	return !error;
 }

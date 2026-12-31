@@ -554,7 +554,8 @@ export const fr = {
 	agents: {
 		consentTitle: "{{client}} veut accéder à ta collection",
 		consentReadOnly: "Lire tes pellicules, ton matériel, tes notes de prise de vue (lieux compris) et tes statistiques",
-		consentNoWrite: "Ne peut rien ajouter, modifier ni supprimer",
+		consentWrite: "Ajouter et modifier des pellicules, du matériel et des notes",
+		consentNoDelete: "Ne peut rien supprimer",
 		consentRedirect: "Tu seras redirigé vers {{host}}",
 		consentWarning:
 			"Le nom est choisi par l'application elle-même. N'autorise que si tu viens de lancer cette connexion.",
@@ -564,12 +565,14 @@ export const fr = {
 		decisionError: "Impossible d'enregistrer ta réponse. Réessaie.",
 		backToApp: "Ouvrir FilmVault",
 		title: "Agents IA",
-		help: "Ajoute cette adresse comme connecteur MCP dans ton agent (Claude, ChatGPT…) pour qu'il puisse lire ta collection.",
+		help: "Ajoute cette adresse comme connecteur MCP dans ton agent (Claude, ChatGPT…) pour qu'il puisse lire ta collection, et la modifier si tu l'autorises.",
 		copyUrl: "Copier l'adresse",
 		connected: "Agents connectés",
 		none: "Aucun agent connecté.",
 		revoke: "Retirer l'accès de {{client}}",
-		revokeError: "Impossible de retirer l'accès. Réessaie.",
+		canWrite: "Peut ajouter et modifier",
+		canWriteFor: "{{client}} peut ajouter et modifier",
+		updateError: "Impossible d'enregistrer. Réessaie.",
 	},
 
 	// Settings screen
@@ -781,7 +784,7 @@ export const fr = {
 			"Si vous générez un code de récupération, vos données sont synchronisées avec Supabase (hébergé sur AWS eu-central-1, Francfort, Allemagne). La synchronisation est initiée uniquement par vous. Le code de récupération est le seul moyen d'accéder à vos données cloud — il n'est associé à aucun compte, email ou identité. Les photos peuvent être stockées sur Supabase Storage (même région).",
 		agentsTitle: "Agents IA (optionnel)",
 		agentsContent:
-			"Si vous connectez un agent IA (Claude, ChatGPT…), il peut lire votre inventaire, vos notes de prise de vue (coordonnées GPS comprises) et vos statistiques. Il ne peut rien modifier et ne reçoit pas vos photos. Les données lues sont transmises au fournisseur de cet agent et traitées selon ses propres conditions. Chaque connexion demande votre accord et peut être retirée à tout moment dans Réglages > Agents IA.",
+			"Si vous connectez un agent IA (Claude, ChatGPT…), il peut lire votre inventaire, vos notes de prise de vue (coordonnées GPS comprises) et vos statistiques. Il ne reçoit pas vos photos et ne peut rien supprimer. Il ne peut ajouter ou modifier des éléments que si vous l'y autorisez. Les données lues sont transmises au fournisseur de cet agent et traitées selon ses propres conditions. Chaque connexion demande votre accord et peut être retirée à tout moment dans Réglages > Agents IA.",
 		noTrackingTitle: "Aucun suivi ni analyse",
 		noTrackingContent:
 			"FilmVault n'utilise aucun outil d'analyse (analytics), aucun pixel de suivi, aucun cookie tiers. Aucune donnée n'est collectée à des fins marketing ou publicitaires. Aucune donnée n'est partagée avec des tiers, sauf avec les agents IA que vous autorisez.",

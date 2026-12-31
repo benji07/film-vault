@@ -554,7 +554,8 @@ export const en = {
 	agents: {
 		consentTitle: "{{client}} wants to access your collection",
 		consentReadOnly: "Read your films, gear, shot notes (including locations) and statistics",
-		consentNoWrite: "Cannot add, change or delete anything",
+		consentWrite: "Add and change films, gear and notes",
+		consentNoDelete: "Cannot delete anything",
 		consentRedirect: "You will be redirected to {{host}}",
 		consentWarning: "The name is chosen by the app itself. Only allow this if you just started this connection.",
 		approve: "Allow",
@@ -563,12 +564,14 @@ export const en = {
 		decisionError: "Could not save your answer. Try again.",
 		backToApp: "Open FilmVault",
 		title: "AI agents",
-		help: "Add this address as an MCP connector in your agent (Claude, ChatGPT…) so it can read your collection.",
+		help: "Add this address as an MCP connector in your agent (Claude, ChatGPT…) so it can read your collection, and change it if you allow it.",
 		copyUrl: "Copy address",
 		connected: "Connected agents",
 		none: "No connected agent.",
 		revoke: "Remove access for {{client}}",
-		revokeError: "Could not remove access. Try again.",
+		canWrite: "Can add and change",
+		canWriteFor: "{{client}} can add and change",
+		updateError: "Could not save. Try again.",
 	},
 
 	// Settings screen
@@ -780,7 +783,7 @@ export const en = {
 			"If you generate a recovery code, your data is synced with Supabase (hosted on AWS eu-central-1, Frankfurt, Germany). Sync is only initiated by you. The recovery code is the only way to access your cloud data — it is not linked to any account, email, or identity. Photos may be stored on Supabase Storage (same region).",
 		agentsTitle: "AI agents (optional)",
 		agentsContent:
-			"If you connect an AI agent (Claude, ChatGPT…), it can read your inventory, shot notes (including GPS coordinates) and statistics. It cannot change anything and does not receive your photos. The data it reads is sent to that agent's provider and handled under its own terms. Each connection requires your approval and can be removed at any time in Settings > AI agents.",
+			"If you connect an AI agent (Claude, ChatGPT…), it can read your inventory, shot notes (including GPS coordinates) and statistics. It does not receive your photos and cannot delete anything. It can only add or change items if you allow it. The data it reads is sent to that agent's provider and handled under its own terms. Each connection requires your approval and can be removed at any time in Settings > AI agents.",
 		noTrackingTitle: "No tracking or analytics",
 		noTrackingContent:
 			"FilmVault does not use any analytics tools, tracking pixels, or third-party cookies. No data is collected for marketing or advertising purposes. No data is shared with third parties, except with AI agents you authorize.",
