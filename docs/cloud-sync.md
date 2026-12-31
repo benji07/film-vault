@@ -97,7 +97,7 @@ La comparaison passe par `canonicalize` (null = absent, dates normalisées, phot
 
 ### Écrire depuis le serveur (MCP, widget…)
 
-Dans la même transaction, mettre à jour `user_profiles.updated_at` **avant** de toucher aux tables : cela verrouille le profil et incrémente la révision.
+Dans la même transaction, mettre à jour `user_profiles.updated_at` **avant** de toucher aux tables : cela verrouille le profil et incrémente la révision. Les agents passent par `save_agent_changes` (voir `docs/mcp.md`).
 
 ## Photos
 

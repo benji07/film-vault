@@ -232,6 +232,7 @@ type LucideIcon = StateConfig["icon"];
 ## Invariants
 
 - `film.id`, `camera.id`, `back.id`, `lens.id` sont **stables** : toute référence (`cameraId`, `compatibleCameraIds`, `lensId`) doit rester cohérente lors d'une suppression → nettoyer les références orphelines ou refuser la suppression.
+- Les agents IA écrivent les mêmes transitions depuis `supabase/functions/mcp/changes.ts` : garder les deux alignés (`docs/mcp.md`).
 - `film.state` et `film.history` sont cohérents : la dernière entrée significative doit correspondre à l'état courant.
 - Immutabilité : toute mise à jour crée de nouveaux objets (`{ ...film, state: "exposed" }`), jamais de mutation en place avant `updateData`.
 - `version` doit toujours valoir `CURRENT_VERSION` après `loadData`/`parseImportFile`/`getInitialData`.
