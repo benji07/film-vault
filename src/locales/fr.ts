@@ -775,19 +775,19 @@ export const fr = {
 			"Site statique hébergé sur GitHub Pages (GitHub, Inc., San Francisco, États-Unis). Données cloud hébergées sur Supabase (région eu-central-1, Francfort, Allemagne, infrastructure AWS).",
 		dataCollectedTitle: "Données collectées",
 		dataCollectedContent:
-			"L'application collecte uniquement les données que vous saisissez volontairement :\n• Inventaire de pellicules : marque, modèle, ISO, état, dates, notes\n• Équipement : appareils photo, objectifs, dos (marque, modèle, numéro de série)\n• Photos d'équipement et de prises de vue (compressées à ~200 Ko)\n• Coordonnées GPS des notes de prise de vue (si renseignées manuellement)\n• Code de récupération (identifiant anonyme, format FILM-XXXX-XXXX)\n\nAucune donnée personnelle identifiante (nom, email, adresse) n'est collectée. Aucun compte utilisateur n'est requis.",
+			"Hors statistiques de visite (voir plus bas), l'application collecte uniquement les données que vous saisissez volontairement :\n• Inventaire de pellicules : marque, modèle, ISO, état, dates, notes\n• Équipement : appareils photo, objectifs, dos (marque, modèle, numéro de série)\n• Photos d'équipement et de prises de vue (compressées à ~200 Ko)\n• Coordonnées GPS des notes de prise de vue (si renseignées manuellement)\n• Code de récupération (identifiant anonyme, format FILM-XXXX-XXXX)\n\nAucune donnée personnelle identifiante (nom, email, adresse) n'est collectée. Aucun compte utilisateur n'est requis.",
 		localStorageTitle: "Stockage local",
 		localStorageContent:
-			"Toutes vos données sont stockées localement dans le navigateur (localStorage). Elles ne quittent pas votre appareil sauf si vous activez la sauvegarde cloud. Aucun cookie n'est utilisé. Aucune donnée de navigation n'est collectée.",
+			"Toutes vos données sont stockées localement dans le navigateur (localStorage). Elles ne quittent pas votre appareil sauf si vous activez la sauvegarde cloud. Aucun cookie n'est utilisé.",
 		cloudStorageTitle: "Stockage cloud (optionnel)",
 		cloudStorageContent:
 			"Si vous générez un code de récupération, vos données sont synchronisées avec Supabase (hébergé sur AWS eu-central-1, Francfort, Allemagne). La synchronisation est initiée uniquement par vous. Le code de récupération est le seul moyen d'accéder à vos données cloud — il n'est associé à aucun compte, email ou identité. Les photos peuvent être stockées sur Supabase Storage (même région).",
 		agentsTitle: "Agents IA (optionnel)",
 		agentsContent:
 			"Si vous connectez un agent IA (Claude, ChatGPT…), il peut lire votre inventaire, vos notes de prise de vue (coordonnées GPS comprises) et vos statistiques. Il ne reçoit pas vos photos et ne peut rien supprimer. Il ne peut ajouter ou modifier des éléments que si vous l'y autorisez. Les données lues sont transmises au fournisseur de cet agent et traitées selon ses propres conditions. Chaque connexion demande votre accord et peut être retirée à tout moment dans Réglages > Agents IA.",
-		noTrackingTitle: "Aucun suivi ni analyse",
-		noTrackingContent:
-			"FilmVault n'utilise aucun outil d'analyse (analytics), aucun pixel de suivi, aucun cookie tiers. Aucune donnée n'est collectée à des fins marketing ou publicitaires. Aucune donnée n'est partagée avec des tiers, sauf avec les agents IA que vous autorisez.",
+		visitStatsTitle: "Statistiques de visite",
+		visitStatsContent:
+			"FilmVault compte ses visites avec GoatCounter (goatcounter.com), sans cookie ni identifiant unique. À l'ouverture de l'application, GoatCounter reçoit la page visitée, le site de provenance, le navigateur, la taille d'écran et le pays. Vos pellicules, notes, photos et code de récupération ne lui sont jamais transmis. Aucune donnée n'est collectée à des fins marketing ou publicitaires. Aucune autre donnée n'est partagée avec des tiers, sauf avec les agents IA que vous autorisez.",
 		gdprTitle: "Vos droits (RGPD)",
 		gdprContent:
 			"Conformément au Règlement Général sur la Protection des Données (RGPD), vous disposez des droits suivants :\n• Droit d'accès : exportez vos données à tout moment via Réglages > Exporter mes données (fichier JSON)\n• Droit de rectification : modifiez librement vos données dans l'application\n• Droit à l'effacement : supprimez vos données cloud en dissociant votre code de récupération. Les données locales sont supprimables en vidant le localStorage du navigateur\n• Droit à la portabilité : l'export JSON contient l'intégralité de vos données dans un format standard",
