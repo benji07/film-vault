@@ -774,19 +774,19 @@ export const en = {
 			"Static site hosted on GitHub Pages (GitHub, Inc., San Francisco, USA). Cloud data hosted on Supabase (region eu-central-1, Frankfurt, Germany, AWS infrastructure).",
 		dataCollectedTitle: "Data collected",
 		dataCollectedContent:
-			"The application only collects data you voluntarily enter:\n• Film inventory: brand, model, ISO, state, dates, notes\n• Equipment: cameras, lenses, backs (brand, model, serial number)\n• Equipment and shot photos (compressed to ~200 KB)\n• GPS coordinates from shot notes (if manually entered)\n• Recovery code (anonymous identifier, format FILM-XXXX-XXXX)\n\nNo personally identifiable information (name, email, address) is collected. No user account is required.",
+			"Apart from visit statistics (see below), the application only collects data you voluntarily enter:\n• Film inventory: brand, model, ISO, state, dates, notes\n• Equipment: cameras, lenses, backs (brand, model, serial number)\n• Equipment and shot photos (compressed to ~200 KB)\n• GPS coordinates from shot notes (if manually entered)\n• Recovery code (anonymous identifier, format FILM-XXXX-XXXX)\n\nNo personally identifiable information (name, email, address) is collected. No user account is required.",
 		localStorageTitle: "Local storage",
 		localStorageContent:
-			"All your data is stored locally in your browser (localStorage). It does not leave your device unless you enable cloud backup. No cookies are used. No browsing data is collected.",
+			"All your data is stored locally in your browser (localStorage). It does not leave your device unless you enable cloud backup. No cookies are used.",
 		cloudStorageTitle: "Cloud storage (optional)",
 		cloudStorageContent:
 			"If you generate a recovery code, your data is synced with Supabase (hosted on AWS eu-central-1, Frankfurt, Germany). Sync is only initiated by you. The recovery code is the only way to access your cloud data — it is not linked to any account, email, or identity. Photos may be stored on Supabase Storage (same region).",
 		agentsTitle: "AI agents (optional)",
 		agentsContent:
 			"If you connect an AI agent (Claude, ChatGPT…), it can read your inventory, shot notes (including GPS coordinates) and statistics. It does not receive your photos and cannot delete anything. It can only add or change items if you allow it. The data it reads is sent to that agent's provider and handled under its own terms. Each connection requires your approval and can be removed at any time in Settings > AI agents.",
-		noTrackingTitle: "No tracking or analytics",
-		noTrackingContent:
-			"FilmVault does not use any analytics tools, tracking pixels, or third-party cookies. No data is collected for marketing or advertising purposes. No data is shared with third parties, except with AI agents you authorize.",
+		visitStatsTitle: "Visit statistics",
+		visitStatsContent:
+			"FilmVault counts visits with GoatCounter (goatcounter.com), without cookies or unique identifiers. When the app opens, GoatCounter receives the page visited, the referring site, the browser, the screen size and the country. Your films, notes, photos and recovery code are never sent to it. No data is collected for marketing or advertising purposes. No other data is shared with third parties, except with AI agents you authorize.",
 		gdprTitle: "Your rights (GDPR)",
 		gdprContent:
 			"Under the General Data Protection Regulation (GDPR), you have the following rights:\n• Right of access: export your data at any time via Settings > Export my data (JSON file)\n• Right to rectification: freely modify your data within the application\n• Right to erasure: delete your cloud data by disconnecting your recovery code. Local data can be deleted by clearing your browser's localStorage\n• Right to portability: the JSON export contains all your data in a standard format",
